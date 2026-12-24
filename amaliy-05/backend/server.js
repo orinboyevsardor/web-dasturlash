@@ -29,6 +29,34 @@ app.get("/api/mahsulotlar/:id", (req, res) => {
   res.json(m);
 });
 
+// ===== POST va PUT =====
+// Yangi mahsulot qo'shish
+app.post("/api/mahsulotlar", (req, res) => {
+  const xato = tekshir(req.body);
+  if (xato) return res.status(400).json({ xato });
+
+  const d = oqi();
+  const id = d.reduce((max, m) => Math.max(max, m.id), 0) + 1;
+  const yangi = { id, ...tozala(req.body) };
+  d.push(yangi);
+  yoz(d);
+  res.status(201).json(yangi);
+});
+
+// Mahsulotni to'liq yangilash
+app.put("/api/mahsulotlar/:id", (req, res) => {
+  const d = oqi();
+  const i = d.findIndex((m) => m.id === Number(req.params.id));
+  if (i === -1) return res.status(404).json({ xato: "Mahsulot topilmadi" });
+
+  const xato = tekshir(req.body);
+  if (xato) return res.status(400).json({ xato });
+
+  d[i] = { id: d[i].id, ...tozala(req.body) };
+  yoz(d);
+  res.json(d[i]);
+});
+
 // ===== Xatolarni ushlash va serverni ishga tushirish =====
 // Noto'g'ri JSON yoki kutilmagan xato
 app.use((err, req, res, next) => {
