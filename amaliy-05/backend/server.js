@@ -57,6 +57,17 @@ app.put("/api/mahsulotlar/:id", (req, res) => {
   res.json(d[i]);
 });
 
+// ===== DELETE =====
+app.delete("/api/mahsulotlar/:id", (req, res) => {
+  const d = oqi();
+  const i = d.findIndex((m) => m.id === Number(req.params.id));
+  if (i === -1) return res.status(404).json({ xato: "Mahsulot topilmadi" });
+
+  const [ochirilgan] = d.splice(i, 1);
+  yoz(d);
+  res.json(ochirilgan);
+});
+
 // ===== Xatolarni ushlash va serverni ishga tushirish =====
 // Noto'g'ri JSON yoki kutilmagan xato
 app.use((err, req, res, next) => {
