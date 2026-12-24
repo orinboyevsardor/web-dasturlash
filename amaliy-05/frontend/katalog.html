@@ -20,6 +20,7 @@
                 <li><a href="index.html">Bosh sahifa</a></li>
                 <li><a href="katalog.html">Katalog</a></li>
                 <li><a href="aloqa.html">Buyurtma va aloqa</a></li>
+                <li><a href="api-sahifa.html">Ob-havo</a></li>
             </ul>
             <button type="button" class="tema-tugma" id="temaTugma" aria-label="Tungi rejim">&#9790;</button>
         </nav>
@@ -43,6 +44,7 @@
 
                 <section>
                     <h2>Taomlar</h2>
+                    <p class="xato" id="yuklashHolati" role="status"></p>
                     <div class="boshqaruv">
                         <div class="forma-guruh">
                             <label for="qidiruv">Qidiruv</label>
@@ -65,6 +67,32 @@
                     <p class="natija-soni">Ko'rsatilmoqda: <strong id="soni">0</strong> ta</p>
                     <div class="kartalar" id="konteyner"></div>
                     <p class="bosh-xabar" id="boshXabar" hidden>Hech narsa topilmadi</p>
+                </section>
+                <section id="qoshishBolimi">
+                    <h2>Yangi taom qo'shish</h2>
+                    <form class="forma" id="qoshishForma" novalidate>
+                        <div class="forma-qator">
+                            <div class="forma-guruh">
+                                <label for="yangiNomi">Nomi</label>
+                                <input type="text" id="yangiNomi" name="nomi">
+                            </div>
+                            <div class="forma-guruh">
+                                <label for="yangiKategoriya">Kategoriya</label>
+                                <select id="yangiKategoriya" name="kategoriya">
+                                    <option value="burger">Burger</option>
+                                    <option value="qoshimcha">Qo'shimcha</option>
+                                    <option value="ichimlik">Ichimlik</option>
+                                    <option value="milliy">Milliy</option>
+                                </select>
+                            </div>
+                            <div class="forma-guruh">
+                                <label for="yangiNarx">Narxi (so'm)</label>
+                                <input type="number" id="yangiNarx" name="narx" min="1">
+                            </div>
+                        </div>
+                        <button type="submit" class="tugma">Qo'shish</button>
+                        <p id="formaXabari" role="status"></p>
+                    </form>
                 </section>
             </div>
 
@@ -105,7 +133,6 @@
         </div>
     </div>
 
-    <script src="js/data.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/katalog.js"></script>
 </body>

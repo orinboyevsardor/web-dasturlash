@@ -1,4 +1,6 @@
-// js/katalog.js — statistika, chiqarish, qidiruv, filtr, saralash
+// js/katalog.js — ma'lumot o'z REST API'mizdan olinadi
+
+const API = "http://localhost:3000/api/mahsulotlar";
 
 const konteyner = document.getElementById("konteyner");
 const soni = document.getElementById("soni");
@@ -6,29 +8,69 @@ const boshXabar = document.getElementById("boshXabar");
 const qidiruv = document.getElementById("qidiruv");
 const kategoriya = document.getElementById("kategoriya");
 const saralash = document.getElementById("saralash");
+const yuklashHolati = document.getElementById("yuklashHolati");
+const qoshishForma = document.getElementById("qoshishForma");
+const formaXabari = document.getElementById("formaXabari");
+
+let mahsulotlar = []; // serverdan keladi
 
 const narxMatni = (n) => n.toLocaleString("ru-RU") + " so'm";
 
-// ---- A: statistika (reduce, find) ----
+// ---- so'rov yuborish (xatolar bitta joyda) ----
+async function sorov(url, sozlama) {
+  let res;
+  try {
+    res = await fetch(url, sozlama);
+  } catch {
+    throw new Error("Serverga ulanib bo'lmadi. Server ishga tushirilganmi? (node server.js)");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.xato || "Server xatosi: " + res.status);
+  return data;
+}
+
+async function yukla() {
+  yuklashHolati.textContent = "Yuklanmoqda...";
+  try {
+    mahsulotlar = await sorov(API);
+    yuklashHolati.textContent = "";
+  } catch (xato) {
+    mahsulotlar = [];
+    yuklashHolati.textContent = xato.message;
+  }
+  statistikaniChiqar();
+  kategoriyalarniTuzish();
+  yangila();
+}
+
+// ---- statistika ----
 function statistikaniChiqar() {
   const jami = mahsulotlar.length;
-  const ortacha = mahsulotlar.reduce((s, m) => s + m.narx, 0) / jami;
+  const ortacha = jami ? mahsulotlar.reduce((s, m) => s + m.narx, 0) / jami : 0;
   const maxNarx = mahsulotlar.reduce((mx, m) => Math.max(mx, m.narx), 0);
   const qimmat = mahsulotlar.find((m) => m.narx === maxNarx);
   document.getElementById("statJami").textContent = jami;
   document.getElementById("statOrtacha").textContent = narxMatni(Math.round(ortacha));
-  document.getElementById("statQimmat").textContent = qimmat.nomi;
+  document.getElementById("statQimmat").textContent = qimmat ? qimmat.nomi : "—";
 }
 
-// ---- kategoriyalar ro'yxati (map + Set) ----
 function kategoriyalarniTuzish() {
+  const tanlangan = kategoriya.value;
   const nomlar = [...new Set(mahsulotlar.map((m) => m.kategoriya))];
-  const hammasi = new Option("Barchasi", "hammasi");
-  kategoriya.append(hammasi);
+  kategoriya.replaceChildren(new Option("Barchasi", "hammasi"));
   nomlar.forEach((k) => kategoriya.append(new Option(k[0].toUpperCase() + k.slice(1), k)));
+  kategoriya.value = nomlar.includes(tanlangan) ? tanlangan : "hammasi";
 }
 
-// ---- B: kartani yaratish (faqat textContent) ----
+// ---- kartani yaratish (faqat textContent) ----
+function tugmaYarat(matn, klass) {
+  const tugma = document.createElement("button");
+  tugma.type = "button";
+  tugma.className = "tugma " + klass;
+  tugma.textContent = matn;
+  return tugma;
+}
+
 function kartaYarat(m) {
   const karta = document.createElement("article");
   karta.className = "karta";
@@ -50,12 +92,8 @@ function kartaYarat(m) {
   const holat = document.createElement("p");
   holat.textContent = m.mavjud ? "Mavjud" : "Hozircha yo'q";
 
-  const tugma = document.createElement("button");
-  tugma.type = "button";
-  tugma.className = "tugma batafsil";
-  tugma.textContent = "Batafsil";
-
-  karta.append(rasm, h3, narx, holat, tugma);
+  karta.append(rasm, h3, narx, holat,
+    tugmaYarat("Batafsil", "batafsil"), " ", tugmaYarat("O'chirish", "ochirish"));
   return karta;
 }
 
@@ -71,11 +109,10 @@ function yangila() {
   const soz = qidiruv.value.trim().toLowerCase();
   const kat = kategoriya.value;
 
-  let royxat = mahsulotlar
+  const royxat = mahsulotlar
     .filter((m) => m.nomi.toLowerCase().includes(soz))
     .filter((m) => kat === "hammasi" || m.kategoriya === kat);
 
-  royxat = [...royxat]; // asl massiv o'zgarmasligi uchun nusxa
   switch (saralash.value) {
     case "narx-osish":
       royxat.sort((a, b) => a.narx - b.narx);
@@ -90,19 +127,52 @@ function yangila() {
   chiqar(royxat);
 }
 
-// ---- C: event delegation — bitta ota konteynerda ----
-konteyner.addEventListener("click", (e) => {
-  const tugma = e.target.closest(".batafsil");
+// ---- yangi element: POST ----
+qoshishForma.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const tana = {
+    nomi: qoshishForma.elements.nomi.value,
+    kategoriya: qoshishForma.elements.kategoriya.value,
+    narx: Number(qoshishForma.elements.narx.value),
+  };
+  try {
+    await sorov(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(tana),
+    });
+    qoshishForma.reset();
+    formaXabari.className = "muvaffaqiyat";
+    formaXabari.textContent = "Taom qo'shildi";
+    await yukla();
+  } catch (xato) {
+    formaXabari.className = "xato";
+    formaXabari.textContent = xato.message; // 400 bo'lsa server xabari
+  }
+});
+
+// ---- event delegation: batafsil va o'chirish ----
+konteyner.addEventListener("click", async (e) => {
+  const tugma = e.target.closest("button");
   if (!tugma) return;
   const id = Number(tugma.closest(".karta").dataset.id);
   const tanlangan = mahsulotlar.find((m) => m.id === id);
-  if (tanlangan) modalOch(tanlangan);
+  if (!tanlangan) return;
+
+  if (tugma.classList.contains("batafsil")) {
+    modalOch(tanlangan);
+  } else if (confirm(`«${tanlangan.nomi}» o'chirilsinmi?`)) {
+    try {
+      await sorov(`${API}/${id}`, { method: "DELETE" });
+      await yukla();
+    } catch (xato) {
+      yuklashHolati.textContent = xato.message;
+    }
+  }
 });
 
 qidiruv.addEventListener("input", yangila);
 kategoriya.addEventListener("change", yangila);
 saralash.addEventListener("change", yangila);
 
-statistikaniChiqar();
-kategoriyalarniTuzish();
-yangila();
+yukla();
