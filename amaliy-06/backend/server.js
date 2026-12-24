@@ -85,6 +85,44 @@ app.get("/api/mahsulotlar/:id", ushla(async (req, res) => {
   res.json(m);
 }));
 
+// ===== POST va PUT =====
+app.post("/api/mahsulotlar", ushla(async (req, res) => {
+  const xato = await tekshir(req.body);
+  if (xato) return res.status(400).json({ xato });
+
+  const [r] = await db.query(
+    `INSERT INTO mahsulotlar (nomi, narx, mavjud, rasm, teglar, kategoriya_id)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    qiymatlar(req.body)
+  );
+  res.status(201).json(await topish(r.insertId));
+}));
+
+app.put("/api/mahsulotlar/:id", ushla(async (req, res) => {
+  const id = Number(req.params.id) || 0;
+  if (!(await topish(id))) return res.status(404).json({ xato: "Mahsulot topilmadi" });
+
+  const xato = await tekshir(req.body);
+  if (xato) return res.status(400).json({ xato });
+
+  await db.query(
+    `UPDATE mahsulotlar
+     SET nomi = ?, narx = ?, mavjud = ?, rasm = ?, teglar = ?, kategoriya_id = ?
+     WHERE id = ?`,
+    [...qiymatlar(req.body), id]
+  );
+  res.json(await topish(id));
+}));
+
+// ===== DELETE =====
+app.delete("/api/mahsulotlar/:id", ushla(async (req, res) => {
+  const m = await topish(Number(req.params.id) || 0);
+  if (!m) return res.status(404).json({ xato: "Mahsulot topilmadi" });
+
+  await db.query("DELETE FROM mahsulotlar WHERE id = ?", [m.id]);
+  res.json(m);
+}));
+
 // ===== Xatolarni ushlash va serverni ishga tushirish =====
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed")
