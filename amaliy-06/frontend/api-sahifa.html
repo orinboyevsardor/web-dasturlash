@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Yetkazib berish oldidan shahardagi ob-havoni tekshirish.">
+    <link rel="icon" href="data:,">
+    <title>Ob-havo — Tez Taom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body id="top">
+
+    <header>
+        <nav>
+            <a class="logo" href="index.html">Tez Taom</a>
+            <button type="button" class="menyu-tugma" id="menyuTugma" aria-label="Menyuni ochish" aria-expanded="false">&#9776;</button>
+            <ul id="menyuRoyxat">
+                <li><a href="index.html">Bosh sahifa</a></li>
+                <li><a href="katalog.html">Katalog</a></li>
+                <li><a href="aloqa.html">Buyurtma va aloqa</a></li>
+                <li><a href="api-sahifa.html">Ob-havo</a></li>
+            </ul>
+            <button type="button" class="tema-tugma" id="temaTugma" aria-label="Tungi rejim">&#9790;</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Yetkazish oldidan ob-havo</h1>
+        </section>
+
+        <section>
+            <p>Shahar nomini yozing: hozirgi ob-havo yetkazib berish vaqtiga ta'sir qilishi mumkinligini bilib olasiz. Ma'lumot: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+            <form class="forma" id="qidirForma">
+                <div class="forma-guruh">
+                    <label for="shahar">Shahar nomi</label>
+                    <input type="text" id="shahar" value="Urgench" required>
+                </div>
+                <button type="submit" class="tugma" id="qidirTugma">Qidirish</button>
+            </form>
+            <p class="natija-soni" id="holat" role="status"></p>
+            <div class="statistika" id="natija"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="mualliflik">&copy;&nbsp;2026 «Tez Taom» MCHJ. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
+    <script src="js/ui.js"></script>
+    <script src="js/tashqi-api.js"></script>
+</body>
+</html>
