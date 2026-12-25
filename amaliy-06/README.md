@@ -1,6 +1,6 @@
 # 6-amaliy ish — Tez Taom: MySQL va saytni internetga chiqarish
 
-**Jonli havola:** https://orinboyevsardor.github.io/web-dasturlash/
+**Jonli havola:** https://orinboyevsardor.github.io/web-dasturlash/amaliy-06/frontend/
 
 **Talaba:** Orinboyev Sardor, 942-24-guruh
 
@@ -54,5 +54,4 @@ POST/PUT tanasi: `nomi`, `narx`, `kategoriya_id` — majburiy; `mavjud`, `rasm`,
 Barcha so'rovlar parametrli (`?`), parol `.env` da (GitHub'ga yuklanmaydi), texnik xato faqat server konsolida.
 
 ## Deploy
-`.github/workflows/pages.yml` — `main` ga har push qilinganda `amaliy-06/frontend` GitHub Pages'ga chiqadi.
-Bir marta: repo **Settings → Pages → Source: GitHub Actions**.
+GitHub Pages `main` tarmog'idan chiqadi (**Settings → Pages → Deploy from a branch**): har bir `git push` dan keyin sayt avtomatik yangilanadi.
